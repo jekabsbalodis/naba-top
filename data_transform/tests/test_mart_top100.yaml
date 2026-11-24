@@ -1,0 +1,147 @@
+test_mart_top100:
+  model: sqlmesh_data.mart.top100
+  vars:
+    top100_total: 6
+    top100_top10_quota: 2
+  inputs:
+    sqlmesh_data.mart.all_songs_ranked:
+      rows:
+        - {
+            place: 1,
+            artist: A,
+            song_name: s1,
+            weeks_in_chart: 3,
+            raw_points: 30.0,
+            score: 30.0,
+            chart_type: top10,
+          }
+        - {
+            place: 2,
+            artist: B,
+            song_name: s2,
+            weeks_in_chart: 2,
+            raw_points: 20.0,
+            score: 20.0,
+            chart_type: top10,
+          }
+        - {
+            place: 3,
+            artist: C,
+            song_name: s3,
+            weeks_in_chart: 1,
+            raw_points: 10.0,
+            score: 10.0,
+            chart_type: top10,
+          }
+        - {
+            place: 4,
+            artist: D,
+            song_name: s4,
+            weeks_in_chart: 1,
+            raw_points: 8.4,
+            score: 8.4,
+            chart_type: top25,
+          }
+        - {
+            place: 4,
+            artist: E,
+            song_name: s5,
+            weeks_in_chart: 1,
+            raw_points: 8.4,
+            score: 8.4,
+            chart_type: top25,
+          }
+        - {
+            place: 6,
+            artist: F,
+            song_name: s6,
+            weeks_in_chart: 1,
+            raw_points: 6.0,
+            score: 6.0,
+            chart_type: top25,
+          }
+        - {
+            place: 7,
+            artist: G,
+            song_name: s7,
+            weeks_in_chart: 1,
+            raw_points: 5.0,
+            score: 5.0,
+            chart_type: top25,
+          }
+        # Second song by artist A is dropped: only the best ranked song per artist is kept.
+        - {
+            place: 8,
+            artist: A,
+            song_name: s1b,
+            weeks_in_chart: 1,
+            raw_points: 4.0,
+            score: 4.0,
+            chart_type: top25,
+          }
+  outputs:
+    query:
+      rows:
+        # Only the top 2 (quota) top10 songs are guaranteed a place;
+        # the 3rd top10 song still enters through the remaining fill.
+        - {
+            final_place: 1,
+            place: 1,
+            artist: A,
+            song_name: s1,
+            weeks_in_chart: 3,
+            raw_points: 30.0,
+            score: 30.0,
+            chart_type: top10,
+          }
+        - {
+            final_place: 2,
+            place: 2,
+            artist: B,
+            song_name: s2,
+            weeks_in_chart: 2,
+            raw_points: 20.0,
+            score: 20.0,
+            chart_type: top10,
+          }
+        - {
+            final_place: 3,
+            place: 3,
+            artist: C,
+            song_name: s3,
+            weeks_in_chart: 1,
+            raw_points: 10.0,
+            score: 10.0,
+            chart_type: top10,
+          }
+        - {
+            final_place: 4,
+            place: 4,
+            artist: D,
+            song_name: s4,
+            weeks_in_chart: 1,
+            raw_points: 8.4,
+            score: 8.4,
+            chart_type: top25,
+          }
+        - {
+            final_place: 4,
+            place: 4,
+            artist: E,
+            song_name: s5,
+            weeks_in_chart: 1,
+            raw_points: 8.4,
+            score: 8.4,
+            chart_type: top25,
+          }
+        # Fill stops at total (6) songs: G/s7 is left out.
+        - {
+            final_place: 6,
+            place: 6,
+            artist: F,
+            song_name: s6,
+            weeks_in_chart: 1,
+            raw_points: 6.0,
+            score: 6.0,
+            chart_type: top25,
+          }

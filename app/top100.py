@@ -7,66 +7,14 @@ For authorized users displays all Top 100 songs in ranked order.
 """
 
 import random
-from dataclasses import dataclass
+from typing import Final
 
 import polars as pl
 import streamlit as st
 
-from app.data.get_data import get_all_songs_ranked
+from app.data.get_data import get_all_songs_ranked, get_top100
 
-
-@dataclass(frozen=True)
-class Top100Config:
-    """Configuration constants for the Top 101 chart selection and display.
-
-    Attributes:
-        total: Total number of songs in the final chart
-            (101 including the first song just before the top).
-        top10_quota: Minimum number of top10 songs that should be in the final chart.
-        forecast_zone: Number of top songs hidden from unauthorised users.
-
-    """
-
-    total: int = 101
-    top10_quota: int = 40
-    forecast_zone: int = 20
-
-
-_CONFIG = Top100Config()
-
-
-def build_101_df() -> pl.DataFrame:
-    """Get prepared view from the database and modify to meet Top 100 criteria.
-
-    Keeps only the highest rated song for the artist.
-    Extracts atleast top 40 songs that are coming from Top 10.
-    Fills rest of the Top with songs remaining in the database view.
-    """
-    raw_df = get_all_songs_ranked()
-
-    deduplicated_df = raw_df.unique(
-        subset='artist',
-        keep='first',
-        maintain_order=True,
-    )
-
-    top10_part = deduplicated_df.filter(pl.col('chart_type') == 'top10').head(
-        _CONFIG.top10_quota
-    )
-
-    remaining_songs = deduplicated_df.join(
-        top10_part.select('artist', 'song_name'),
-        on=['artist', 'song_name'],
-        how='anti',
-    ).head(_CONFIG.total - len(top10_part))
-
-    top100 = (
-        pl.concat([top10_part, remaining_songs])
-        .sort('place', descending=False)
-        .with_row_index('final_place', offset=1)
-    )
-
-    return top100
+FORECAST_ZONE: Final[int] = 20
 
 
 def build_summary(df: pl.DataFrame) -> None:
@@ -85,7 +33,7 @@ def build_summary(df: pl.DataFrame) -> None:
         st.metric(label='Ārzemju dziesmas', value=top25_songs)
 
 
-def build_ranked_list(df: pl.DataFrame, start: int = _CONFIG.forecast_zone) -> None:
+def build_ranked_list(df: pl.DataFrame, start: int = FORECAST_ZONE) -> None:
     """Display a dataframe with songs in ranked order.
 
     Selects only the place, artist and songname columns.
@@ -133,7 +81,7 @@ def build_forecast_zone(df: pl.DataFrame) -> None:
     random.shuffle(songs)
 
     cols_per_row = 4
-    for row in range(0, _CONFIG.forecast_zone, cols_per_row):
+    for row in range(0, FORECAST_ZONE, cols_per_row):
         cols = st.columns(cols_per_row)
         for col, song in zip(cols, songs[row : row + cols_per_row], strict=True):
             with col:
@@ -157,8 +105,10 @@ def top100_page() -> None:
     with col2:
         build_summary(get_all_songs_ranked())
 
+    top100 = get_top100()
+
     if st.user.is_logged_in:
-        build_ranked_list(build_101_df(), start=0)
+        build_ranked_list(top100, start=0)
         st.divider()
         st.button('Iziet', on_click=st.logout, type='tertiary')
 
@@ -166,12 +116,12 @@ def top100_page() -> None:
         st.subheader('Naba Top&nbsp;100 saraksta pirmās 20 dziesmas.')
         st.caption('Dziesmas attēlotas sajauktā secībā.')
 
-        build_forecast_zone(build_101_df().head(20))
+        build_forecast_zone(top100.head(20))
 
         st.subheader('Pārējās Topa dziesmas.')
         st.caption('Dziesmas attēlotas tādā secībā, kā tās ierindojas kopējā topā.')
 
-        build_ranked_list(build_101_df())
+        build_ranked_list(top100)
 
         st.divider()
         st.button('Pievienoties', on_click=st.login, type='tertiary')
