@@ -131,3 +131,20 @@ def get_all_songs_ranked() -> pl.DataFrame:
 
     """
     return get_view(schema='mart', view='all_songs_ranked')
+
+
+@st.cache_data(ttl=60 * 60 * 24, show_spinner=False)
+def get_top100() -> pl.DataFrame:
+    """Get database view for the TOP100 view.
+
+    Keeps only one song per artist from the `all_songs_ranked` view and
+    fills the TOP100 with no less than 40 songs from TOP10. Rest of the songs
+    are taken from the remaining songs in the view.
+
+    Returns:
+        Dataframe of the TOP100 list (101 songs including the first that didn't make it)
+
+    """
+    return get_view(schema='mart', view='top100').sort(
+        ['final_place', 'artist', 'song_name']
+    )
