@@ -109,7 +109,7 @@ The files are saved in one of these directories:
 - if executed with Dagu, files are saved in artifact directory (`DAG_RUN_ARTIFACTS_DIR`,
   enabled by `artifacts.enabled: true` in the DAG). Files can be browsed and downloaded from
   the Web UI's Artifacts tab.
-- if executed manualy, files are saved in `$NABA_TOP_DATA_DIR/stage/<run id>/`. `<run id>` is `latest` for single steps
+- if executed manualy, files are saved in `$NABA_TOP_DATA__DIR/stage/<run id>/`. `<run id>` is `latest` for single steps
   and a timestamp for `run-all` executions. Set `NABA_TOP_RUN_ID` to define a specific folder
   in `$NABA_TOP_DATA_DIR/stage/`
 
