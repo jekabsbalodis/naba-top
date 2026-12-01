@@ -13,7 +13,7 @@ WITH song_scores AS (
     c.artist,
     c.song_name,
     count(*) AS weeks_in_chart,
-    fsum(
+    round(fsum(
       CASE
         WHEN c.chart_type = 'top10' AND NOT c.place IS NULL
           THEN (
@@ -27,8 +27,8 @@ WITH song_scores AS (
           )
         ELSE 0
       END
-    ) AS normalized_points,
-    fsum(
+    ), 4) AS normalized_points,
+    round(fsum(
       CASE
         WHEN c.chart_type = 'top10' AND NOT c.place IS NULL
           THEN (
@@ -40,7 +40,7 @@ WITH song_scores AS (
           )
         ELSE 0
       END
-    ) AS raw_points,
+    ), 4) AS raw_points,
     CASE
       WHEN bool_or(cast(c.chart_type = 'top10' AS BOOLEAN))
         THEN 'top10'
