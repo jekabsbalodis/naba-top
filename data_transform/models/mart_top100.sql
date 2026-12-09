@@ -32,7 +32,9 @@ WITH deduplicated AS (
   )
   WHERE
     artist_rank = 1
-), top10_part AS (
+),
+
+top10_part AS (
   SELECT
     place,
     artist,
@@ -57,7 +59,9 @@ WITH deduplicated AS (
   )
   WHERE
     quota_rank <= @top100_top10_quota
-), remaining_songs AS (
+),
+
+remaining_songs AS (
   SELECT
     d.place,
     d.artist,
@@ -69,14 +73,15 @@ WITH deduplicated AS (
     row_number() OVER (ORDER BY d.place ASC) AS fill_rank
   FROM deduplicated AS d
   WHERE
-    NOT EXISTS(
-      SELECT
-        1
+    NOT EXISTS (
+      SELECT 1
       FROM top10_part AS t
       WHERE
         t.artist = d.artist AND t.song_name = d.song_name
     )
-), combined AS (
+),
+
+combined AS (
   SELECT
     place,
     artist,
@@ -98,11 +103,11 @@ WITH deduplicated AS (
   FROM remaining_songs
   WHERE
     fill_rank <= @top100_total - (
-      SELECT
-        count(*)
+      SELECT count(*)
       FROM top10_part
     )
 )
+
 SELECT
   rank() OVER (ORDER BY place ASC) AS final_place,
   place,
