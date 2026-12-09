@@ -13,7 +13,7 @@ SELECT
   c.artist,
   c.song_name,
   c.place,
-  c.is_new_entry
+  c.is_ranked_entry
 FROM sqlmesh_data.fct.charts AS c
 WHERE
   c.chart_type = 'top10'

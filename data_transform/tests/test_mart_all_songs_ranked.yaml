@@ -10,7 +10,7 @@ test_mart_all_songs_ranked:
             song_name: s1,
             chart_type: top10,
             place: 1,
-            is_new_entry: true,
+            is_ranked_entry: true,
           }
         - {
             chart_id: 2,
@@ -19,7 +19,7 @@ test_mart_all_songs_ranked:
             song_name: s1,
             chart_type: top10,
             place: 3,
-            is_new_entry: false,
+            is_ranked_entry: false,
           }
         - {
             chart_id: 3,
@@ -28,7 +28,7 @@ test_mart_all_songs_ranked:
             song_name: s2,
             chart_type: top25,
             place: 5,
-            is_new_entry: true,
+            is_ranked_entry: true,
           }
         - {
             chart_id: 4,
@@ -37,7 +37,7 @@ test_mart_all_songs_ranked:
             song_name: s3,
             chart_type: top10,
             place: 4,
-            is_new_entry: true,
+            is_ranked_entry: true,
           }
         - {
             chart_id: 5,
@@ -46,7 +46,7 @@ test_mart_all_songs_ranked:
             song_name: s3,
             chart_type: top25,
             place: null,
-            is_new_entry: false,
+            is_ranked_entry: false,
           }
   outputs:
     query:

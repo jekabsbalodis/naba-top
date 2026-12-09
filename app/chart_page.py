@@ -29,7 +29,7 @@ def _create_page(
     elif chart_type == ChartType.TOP25:
         _, chart_df = get_chart(week=st.session_state[StateKeys.SELECTED_WEEK])
 
-    new_entries = chart_df.filter(pl.col('is_new_entry'))['artist', 'song_name']
+    new_entries = chart_df.filter(pl.col('is_ranked_entry'))['artist', 'song_name']
 
     column_config = {
         'artist': st.column_config.TextColumn(
