@@ -99,7 +99,19 @@ def get_chart(week: date) -> tuple[pl.DataFrame, pl.DataFrame]:
 
 
 @st.cache_data(ttl=60 * 60 * 24, show_spinner=False)
-def get_date_range() -> tuple[date, date]:
+def get_available_years() -> list[int]:
+    """Get list of years in the data.
+
+    Returns:
+        List of years as integers
+
+    """
+    charts = get_view(schema='fct', view='charts')
+    return charts['week'].dt.year().unique().sort(descending=True).to_list()
+
+
+@st.cache_data(ttl=60 * 60 * 24, show_spinner=False)
+def get_date_range(year: int | None = None) -> tuple[date, date]:
     """Get date range of the available data.
 
     Returns:
@@ -109,6 +121,9 @@ def get_date_range() -> tuple[date, date]:
     charts = get_view(schema='fct', view='charts')
 
     weeks = charts['week']
+
+    if year is not None:
+        weeks = weeks.filter(weeks.dt.year() == year)
 
     min_week = weeks.min()
     max_week = weeks.max()

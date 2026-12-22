@@ -6,6 +6,9 @@ and rest of the songs (places 21+) in ranked order.
 For authorized users displays all Top 100 songs in ranked order.
 """
 
+from app.state.manage_state import StateKeys, load_state_value
+from app.widgets.widgets import year_selector
+
 import random
 from typing import Final
 
@@ -92,11 +95,14 @@ def build_forecast_zone(df: pl.DataFrame) -> None:
 
 def top100_page() -> None:
     """Create page for Top 100 songs ranked."""
+    load_state_value(key=StateKeys.SELECTED_YEAR)
+
     st.title('Radio NABA Top&nbsp;100 dziesmu tops')
 
     col1, col2 = st.columns([2, 3], vertical_alignment='top')
 
     with col1:
+        year_selector()
         st.markdown(
             'Šeit apkopotas dziesmas no Top&nbsp;10 un Top&nbsp;25 '
             'topiem un sakārtotas pēc iegūto punktu skaita'

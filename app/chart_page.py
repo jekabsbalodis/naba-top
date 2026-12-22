@@ -6,7 +6,7 @@ import streamlit as st
 from app.data.get_data import get_chart
 from app.state.manage_state import StateKeys, load_state_value
 from app.utils.format import get_date_string
-from app.widgets.widgets import shared_slider
+from app.widgets.widgets import shared_slider, year_selector
 from models import ChartType
 
 
@@ -23,6 +23,7 @@ def _create_page(
 
     """
     load_state_value(key=StateKeys.SELECTED_WEEK)
+    load_state_value(key=StateKeys.SELECTED_YEAR)
 
     if chart_type == ChartType.TOP10:
         chart_df, _ = get_chart(week=st.session_state[StateKeys.SELECTED_WEEK])
@@ -59,6 +60,7 @@ def _create_page(
                     Izvēlies datumu, un aplūko, kāds bija attiecīgās nedēļas tops.
                     """)
 
+        year_selector()
         shared_slider()
         st.divider()
         st.text(

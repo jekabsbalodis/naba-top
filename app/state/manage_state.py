@@ -14,6 +14,7 @@ class StateKeys(StrEnum):
     """Values for the session state."""
 
     SELECTED_WEEK = 'selected_week'
+    SELECTED_YEAR = 'selected_year'
 
 
 def init_state(session_state=st.session_state) -> None:
@@ -23,8 +24,12 @@ def init_state(session_state=st.session_state) -> None:
         session_state: The Streamlit session state object.
 
     """
+    _, max_week = get_date_range()
+
+    if StateKeys.SELECTED_YEAR not in session_state:
+        session_state[StateKeys.SELECTED_YEAR] = max_week.year
+
     if StateKeys.SELECTED_WEEK not in session_state:
-        _, max_week = get_date_range()
         session_state[StateKeys.SELECTED_WEEK] = max_week
 
 
