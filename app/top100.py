@@ -6,9 +6,6 @@ and rest of the songs (places 21+) in ranked order.
 For authorized users displays all Top 100 songs in ranked order.
 """
 
-from app.state.manage_state import StateKeys, load_state_value
-from app.widgets.widgets import year_selector
-
 import random
 from typing import Final
 
@@ -16,6 +13,8 @@ import polars as pl
 import streamlit as st
 
 from app.data.get_data import get_all_songs_ranked, get_top100
+from app.state.manage_state import StateKeys, load_state_value
+from app.widgets.widgets import year_selector
 
 FORECAST_ZONE: Final[int] = 20
 
@@ -109,7 +108,9 @@ def top100_page() -> None:
         )
 
     with col2:
-        build_summary(get_all_songs_ranked())
+        build_summary(
+            get_all_songs_ranked(year=st.session_state[StateKeys.SELECTED_YEAR])
+        )
 
     top100 = get_top100(year=st.session_state[StateKeys.SELECTED_YEAR])
 

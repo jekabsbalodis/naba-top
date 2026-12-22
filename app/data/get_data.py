@@ -135,7 +135,7 @@ def get_date_range(year: int | None = None) -> tuple[date, date]:
 
 
 @st.cache_data(ttl=60 * 60 * 24, show_spinner=False)
-def get_all_songs_ranked() -> pl.DataFrame:
+def get_all_songs_ranked(year: int) -> pl.DataFrame:
     """Get database view for all songs ranked by normalized points.
 
     Returns a view with all the songs that have been in ranked places
@@ -145,7 +145,9 @@ def get_all_songs_ranked() -> pl.DataFrame:
         Dataframe of all songs ranked.
 
     """
-    return get_view(schema='mart', view='all_songs_ranked')
+    return get_view(schema='mart', view='all_songs_ranked').filter(
+        pl.col('year') == year
+    )
 
 
 @st.cache_data(ttl=60 * 60 * 24, show_spinner=False)
@@ -162,6 +164,6 @@ def get_top100(year: int) -> pl.DataFrame:
     """
     return (
         get_view(schema='mart', view='top100')
-        .filter(['year'] == year)
+        .filter(pl.col('year') == year)
         .sort(['final_place', 'artist', 'song_name'])
     )
