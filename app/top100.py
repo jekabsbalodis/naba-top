@@ -111,7 +111,7 @@ def top100_page() -> None:
     with col2:
         build_summary(get_all_songs_ranked())
 
-    top100 = get_top100()
+    top100 = get_top100(year=st.session_state[StateKeys.SELECTED_YEAR])
 
     if st.user.is_logged_in:
         build_ranked_list(top100, start=0)

@@ -1,15 +1,16 @@
 MODEL (
   name sqlmesh_data.mart.all_songs_ranked,
   kind VIEW,
-  grain (artist, song_name),
+  grain (artist, song_name, year),
   audits (
-    unique_combination_of_columns(columns := (artist, song_name)),
-    not_null(columns := (place, score))
+    unique_combination_of_columns(columns := (artist, song_name, year)),
+    not_null(columns := (place,year,artist,song_name,weeks_in_chart,raw_points, score,chart_type))
   )
 );
 
 WITH song_scores AS (
   SELECT
+    year(c.week) AS year,
     c.artist,
     c.song_name,
     count(*) AS weeks_in_chart,
@@ -56,6 +57,7 @@ WITH song_scores AS (
   WHERE
     NOT c.place IS NULL
   GROUP BY
+    year(c.week),
     c.artist,
     c.song_name
 )
@@ -63,10 +65,12 @@ WITH song_scores AS (
 SELECT
   rank()
     OVER (
+      PARTITION BY year
       ORDER BY
         ss.normalized_points DESC, ss.weeks_in_chart ASC, ss.raw_points DESC
     )
     AS place,
+  year,
   ss.artist,
   ss.song_name,
   ss.weeks_in_chart,
@@ -75,4 +79,7 @@ SELECT
   ss.chart_type
 FROM song_scores AS ss
 ORDER BY
-  place ASC
+  year ASC,
+  place ASC,
+  artist ASC,
+  song_name ASC

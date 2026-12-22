@@ -48,11 +48,21 @@ test_mart_all_songs_ranked:
             place: null,
             is_ranked_entry: false,
           }
+        - {
+            chart_id: 6,
+            week: 2027-01-09,
+            artist: C,
+            song_name: s4,
+            chart_type: top25,
+            place: 1,
+            is_ranked_entry: false,
+          }
   outputs:
     query:
       rows:
         - {
             place: 1,
+            year: 2026,
             artist: A,
             song_name: s1,
             weeks_in_chart: 2,
@@ -62,6 +72,7 @@ test_mart_all_songs_ranked:
           }
         - {
             place: 2,
+            year: 2026,
             artist: B,
             song_name: s2,
             weeks_in_chart: 1,
@@ -71,10 +82,21 @@ test_mart_all_songs_ranked:
           }
         - {
             place: 3,
+            year: 2026,
             artist: C,
             song_name: s3,
             weeks_in_chart: 1,
             raw_points: 7.0,
             score: 7.0,
             chart_type: top10,
+          }
+        - {
+            place: 1,
+            year: 2027,
+            artist: C,
+            song_name: s4,
+            weeks_in_chart: 1,
+            raw_points: 25.0,
+            score: 10.0,
+            chart_type: top25,
           }
